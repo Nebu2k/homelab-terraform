@@ -104,6 +104,14 @@ variable "home_assistant_archive_days" {
   default     = 180
 }
 
+# The window to restore after HA's key wiped the bucket. The backup monitor
+# alerts after 36 hours without a fresh tar.
+variable "home_assistant_noncurrent_days" {
+  description = "How long a deleted or overwritten HA backup stays recoverable"
+  type        = number
+  default     = 14
+}
+
 # The key in the bucket comes from the backup name Home Assistant assigns on
 # creation: a manual backup called "Monthly" lands as
 # "Monthly_<date>_<time>_<ms>.tar" (+ .metadata.json) in the bucket root. If

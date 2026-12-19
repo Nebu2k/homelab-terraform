@@ -151,10 +151,23 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "home_assistant" {
   }
 }
 
-# This bucket is unversioned, there is no aws_s3_bucket_versioning resource
-# for it. The depth of the automatic backups is managed by Home Assistant
-# itself through its own retention ("keep N automatic backups"), not by a rule
-# here.
+# HA's key may delete for its own retention, so a deleted or overwritten tar
+# stays a noncurrent version for home_assistant_noncurrent_days. The key has no
+# DeleteObjectVersion and cannot purge it.
+resource "aws_s3_bucket_versioning" "home_assistant" {
+  bucket = aws_s3_bucket.home_assistant.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# The depth of the automatic backups is managed by Home Assistant itself
+# through its own retention ("keep N automatic backups"), not by a rule here.
 resource "aws_s3_bucket_lifecycle_configuration" "home_assistant" {
   bucket = aws_s3_bucket.home_assistant.id
 
@@ -181,9 +194,6 @@ resource "aws_s3_bucket_lifecycle_configuration" "home_assistant" {
   # Automatic_". The rule hangs off the literal prefix from
   # var.home_assistant_archive_prefix; if that no longer matches the backup
   # name from the automation, it silently stops matching.
-  #
-  # The bucket is unversioned, so the expiration deletes directly. No delete
-  # markers are created that would need cleaning up.
   rule {
     id     = "expire-monthly-archive"
     status = "Enabled"
@@ -194,6 +204,23 @@ resource "aws_s3_bucket_lifecycle_configuration" "home_assistant" {
 
     expiration {
       days = var.home_assistant_archive_days
+    }
+  }
+
+  # Deletes by HA and by the archive rule above only place delete markers.
+  # This rule purges the noncurrent versions and the markers left behind.
+  rule {
+    id     = "cleanup-noncurrent-and-markers"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.home_assistant_noncurrent_days
+    }
+
+    expiration {
+      expired_object_delete_marker = true
     }
   }
 }

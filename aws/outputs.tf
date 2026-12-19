@@ -6,8 +6,8 @@ output "backup_buckets" {
       retention  = "multipart abort after ${var.multipart_abort_days} days, Object Lock GOVERNANCE ${var.paperless_object_lock_days} days per object"
     }
     (var.home_assistant_bucket) = {
-      versioning = "Disabled"
-      retention  = "depth is managed by Home Assistant itself, monthly archive '${var.home_assistant_archive_prefix}*' ${var.home_assistant_archive_days} days"
+      versioning = aws_s3_bucket_versioning.home_assistant.versioning_configuration[0].status
+      retention  = "depth is managed by Home Assistant itself, monthly archive '${var.home_assistant_archive_prefix}*' ${var.home_assistant_archive_days} days, noncurrent ${var.home_assistant_noncurrent_days} days"
     }
     (var.teslamate_bucket) = {
       versioning = aws_s3_bucket_versioning.teslamate.versioning_configuration[0].status

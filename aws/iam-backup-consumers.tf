@@ -164,8 +164,9 @@ resource "aws_iam_user" "home_assistant_backup" {
 # The only consumer with DeleteObject: Home Assistant runs its own retention
 # ("keep N automatic backups") and removes old states from the bucket for it.
 #
-# Not included: s3:DeleteObjectVersion and s3:GetObjectTagging. The integration
-# neither sets nor reads tags.
+# Not included: s3:DeleteObjectVersion, so a delete only places a marker in
+# the versioned bucket, and s3:GetObjectTagging, which the integration never
+# uses.
 resource "aws_iam_policy" "home_assistant_backup" {
   name        = "home-assistant-backup"
   path        = "/homelab/"
