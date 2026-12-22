@@ -9,8 +9,13 @@
 # is applied with talosctl.
 
 locals {
+  talos_image = regex(
+    "nocloud-installer/(?P<schematic>[0-9a-f]{64}):(?P<version>v[0-9.]+)",
+    file("${var.homelab_repo_path}/talos/patches/nodes/talos-cp-1.yaml"),
+  )
+
   # Addresses from the .20-.29 cluster block of the address plan. The VIP
-  # (.248) and the MetalLB pool (.240-.247) are not here, those are managed by
+  # (.29) and the MetalLB pool (.240-.253) are not here, those are managed by
   # Talos itself and by MetalLB in the cluster.
   talos_nodes = {
     # usb_devices: vendor/product ids passed through to this VM.
@@ -29,14 +34,14 @@ locals {
   }
 }
 
-# Talos image from the Image Factory. The schematic id encodes the system
-# extensions (iscsi-tools and util-linux-tools for Longhorn, qemu-guest-agent
-# for Proxmox) and has to match the one kubernetes-homelab/talos/talconfig.yaml
-# carries for THIS VM. If they drift apart, the node falls back to an image
-# without extensions on the next upgrade and Longhorn loses its volumes.
+# Talos image from the Image Factory. Schematic and version are read from the
+# node's installer image in kubernetes-homelab, so a rebuilt VM boots exactly
+# what the rest of the cluster runs. A copy here would go stale unnoticed: the
+# running VM is upgraded through the Talos API and never uses this image again.
 #
-# The bare-metal nodes have their own schematics without qemu-guest-agent,
-# those live over there. This variable applies to the VM only.
+# The schematic carries iscsi-tools and util-linux-tools for Longhorn and
+# qemu-guest-agent for Proxmox. After a Talos update the plan shows this download
+# as a replacement, that is the image being refreshed and does not touch the VM.
 #
 # nocloud instead of metal: the image is a finished disk image and is cloned
 # directly as the boot disk, so the VM boots straight into maintenance mode.
@@ -44,8 +49,8 @@ resource "proxmox_download_file" "talos_nocloud_image" {
   content_type            = "iso"
   datastore_id            = var.talos_image_storage
   node_name               = var.proxmox_node
-  url                     = "https://factory.talos.dev/image/${var.talos_schematic_id}/${var.talos_version}/nocloud-amd64.raw.zst"
-  file_name               = "talos-${var.talos_version}-nocloud-amd64.img"
+  url                     = "https://factory.talos.dev/image/${local.talos_image.schematic}/${local.talos_image.version}/nocloud-amd64.raw.zst"
+  file_name               = "talos-${local.talos_image.version}-nocloud-amd64.img"
   decompression_algorithm = "zst"
 
   overwrite           = false
@@ -121,7 +126,7 @@ resource "proxmox_virtual_environment_vm" "talos" {
     ignore_changes = [
       started,
       # Talos upgrades run through "talosctl upgrade", not through a freshly
-      # cloned disk image. Without this ignore, a new talos_version would
+      # cloned disk image. Without this ignore, a new Talos version would
       # rebuild the VM including the EPHEMERAL partition, taking etcd and the
       # Longhorn replicas with it.
       disk[0].file_id,

@@ -42,16 +42,10 @@ variable "proxmox_node" {
 # Talos Control Plane VMs
 # ============================================
 
-variable "talos_version" {
-  description = "Talos version for the Image Factory download (must match kubernetes-homelab/talos/talconfig.yaml)"
+variable "homelab_repo_path" {
+  description = "Checkout of kubernetes-homelab, source of the Talos version and schematic"
   type        = string
-  default     = "v1.13.8"
-}
-
-variable "talos_schematic_id" {
-  description = "Image Factory schematic ID: iscsi-tools, util-linux-tools, qemu-guest-agent"
-  type        = string
-  default     = "88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b"
+  default     = "../../kubernetes-homelab"
 }
 
 variable "talos_vm_cpu_cores" {
