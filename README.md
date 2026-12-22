@@ -61,8 +61,8 @@ Credentials are not in the repo:
   Store, `/terraform/<stack>`. Read as an ephemeral resource, so it is in
   neither the plan nor the state. `aws-bootstrap/README.md` says how to write a
   new value.
-* **Private values**: only `unifi` has any, in a gitignored `terraform.tfvars`
-  (see its `.example` file).
+* **Private values**: only `unifi` has any. Its `terraform.tfvars` is gitignored
+  and a link into a private repo (see its `.example` file).
 * **Talos cluster**: no credential. `argocd-talos/` reads the kubeconfig under
   `kubernetes-homelab/talos/clusterconfig/`.
 

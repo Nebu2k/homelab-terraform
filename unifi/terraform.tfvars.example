@@ -1,8 +1,5 @@
-# Template for terraform.tfvars:
-#
-#   cp terraform.tfvars.example terraform.tfvars
-#
-# terraform.tfvars is gitignored. If it is lost, the values are in the state:
+# The shape of terraform.tfvars. The real one is gitignored here and lives in a
+# private repo, whose link.sh puts it in place. The values are in the state too:
 #
 #   terraform state pull
 
