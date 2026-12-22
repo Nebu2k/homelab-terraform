@@ -4,11 +4,11 @@
 # create a policy under policy/homelab/* with arbitrary content, attach it to a
 # homelab-* user and create an access key for it. All three calls are allowed.
 #
-# The boundary policy itself is not in Terraform and sits at path "/", not
-# "/homelab/", both on purpose. terraform-homelab may rewrite anything under
+# The boundary policy itself is in the aws-bootstrap stack and sits at path "/",
+# not "/homelab/", both on purpose. terraform-homelab may rewrite anything under
 # policy/homelab/* through CreatePolicyVersion, so a boundary living there
-# would be one call away from being switched off. It is maintained by hand with
-# admin credentials, like the bootstrap policy "terraform-homelab-iam".
+# would be one call away from being switched off. An admin applies it, like the
+# bootstrap policy "terraform-homelab-iam".
 #
 # It is a third place to touch when a consumer is added, next to the user
 # policy here and the SealedSecret in kubernetes-homelab. A bucket missing from

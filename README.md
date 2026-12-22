@@ -14,7 +14,7 @@ validate) is green; a merge only changes what the next apply uses.
 
 ## Stacks
 
-Six independent root modules, each with its own state file.
+Seven independent root modules, each with its own state file.
 
 | Stack | Manages | Provider |
 | ----- | ------- | -------- |
@@ -23,6 +23,7 @@ Six independent root modules, each with its own state file.
 | [`cloudflare/`](cloudflare/) | Public DNS records for the exposed services | `cloudflare/cloudflare` |
 | [`websites/`](websites/) | Redirects and mail records of the five website zones | `cloudflare/cloudflare` |
 | [`aws/`](aws/) | S3 buckets, IAM users and the SES identity | `hashicorp/aws` |
+| [`aws-bootstrap/`](aws-bootstrap/) | The rights of the Terraform user and its Identity Center login; the only stack applied as admin | `hashicorp/aws` |
 | [`argocd-talos/`](argocd-talos/) | The one-time ArgoCD install that bootstraps the cluster | `hashicorp/helm` |
 
 Only `websites` depends on another stack: it reads the DKIM tokens of the
@@ -176,8 +177,9 @@ That deletes the old key in the same apply, so reseal right after: every
 consumer is a CronJob or a retrying sidecar, so the gap costs a run at most, but
 it should not land in a backup window.
 
-The bootstrap policy of the Terraform user is out of band by necessity:
-Terraform cannot grant itself its own permissions.
+The policies of the Terraform user are in a stack of their own,
+[`aws-bootstrap/`](aws-bootstrap/): it cannot grant itself its own permissions,
+so an admin applies them.
 
 The `outputs.tf` here prints the retention state of every bucket and which
 Kubernetes secret each IAM user's key belongs in.

@@ -21,8 +21,8 @@
 # The access keys of these users are in iam-access-keys.tf, together with the
 # state trade-off they carry.
 #
-# The bootstrap policy "terraform-homelab-iam" itself does not live in
-# Terraform, it was created by hand.
+# The bootstrap policy "terraform-homelab-iam" itself is in the aws-bootstrap
+# stack.
 #
 # The "description" strings on the aws_iam_policy resources in this file stay
 # German on purpose, unlike everything else in this repo. They are ForceNew:

@@ -32,6 +32,17 @@
       "Resource": [
         "arn:aws:s3:::homelab-elmstreet79-terraform-state/*"
       ]
+    },
+    {
+      "Sid": "NeverWriteTheBootstrapState",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::homelab-elmstreet79-terraform-state/homelab/aws-bootstrap/*"
+      ]
     }
   ]
 }
