@@ -19,7 +19,10 @@ BOUNDARY="arn:aws:iam::${ACCOUNT}:policy/homelab-consumer-boundary"
 # account, including the offsite backups.
 WANTED=(terraform-homelab-iam terraform-homelab-storage)
 
-POLICIES=(terraform-homelab-iam homelab-consumer-boundary terraform-homelab-storage)
+# terraform-homelab-secrets is missing from WANTED on purpose: only the Identity
+# Center permission set "terraform" carries it, never the user with a static key.
+POLICIES=(terraform-homelab-iam homelab-consumer-boundary terraform-homelab-storage
+  terraform-homelab-secrets)
 
 # The account id is deliberately not in the files, this repo is public.
 render() { sed "s/ACCOUNT_ID/${ACCOUNT}/g" "${HERE}/$1.json"; }

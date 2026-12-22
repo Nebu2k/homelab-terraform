@@ -1,14 +1,15 @@
 # Hand-maintained IAM
 
-Three policies that Terraform cannot own, with `apply.sh` to publish them.
+Four policies that Terraform cannot own, with `apply.sh` to publish them.
 Terraform cannot grant itself its own permissions, and a policy that bounds
-`terraform-homelab` must sit where that user cannot rewrite it. All three are on
+`terraform-homelab` must sit where that user cannot rewrite it. All four are on
 path `/`, while everything Terraform manages is on `/homelab/`.
 
 | Policy | Purpose |
 | --- | --- |
 | `terraform-homelab-iam` | what the Terraform user may do to IAM, SNS and SES |
 | `terraform-homelab-storage` | its S3 access, in place of `AmazonS3FullAccess` |
+| `terraform-homelab-secrets` | reads the provider credentials under `/terraform/` in the Parameter Store; for the Identity Center permission set `terraform` only, not for the user |
 | `homelab-consumer-boundary` | the ceiling on every `homelab-*` user |
 
 The account id is not in the JSON files, this repo is public. `apply.sh`
