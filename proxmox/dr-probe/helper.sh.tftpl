@@ -1,0 +1,110 @@
+#!/bin/sh
+#
+# Sets up the helper container of the disaster recovery drill. Runs on the
+# Proxmox host and talks to the container through "pct", see dr-probe.tf.
+#
+#   proxy  ${helper_ip}:3128          the only way out for the VM, by allowlist
+#   smb    //${helper_ip}/longhorn_backup   stands in for the NAS
+#   LAN    :50000 and :6443           forwarded to the VM, for talosctl and kubectl
+
+set -eu
+
+run() { pct exec ${vmid} -- "$@"; }
+put() { pct exec ${vmid} -- sh -c "cat > $1"; }
+
+pct status ${vmid} | grep -q running || pct start ${vmid}
+
+i=0
+until run apk update >/dev/null 2>&1; do
+  i=$((i + 1))
+  [ "$i" -lt 30 ] || { echo "container ${vmid} cannot reach the apk mirrors"; exit 1; }
+  sleep 2
+done
+
+run apk add --no-cache tinyproxy samba-server samba-common-tools socat nftables curl >/dev/null
+
+# No forwarding, in either family. This is what keeps the VM off the LAN.
+put /etc/sysctl.d/dr-probe.conf <<'CONF'
+net.ipv4.ip_forward = 0
+net.ipv6.conf.all.forwarding = 0
+CONF
+run sysctl -q -p /etc/sysctl.d/dr-probe.conf
+
+# Second net below that. The VM may only talk to the proxy and the share; the
+# LAN may only use the two port forwards.
+put /etc/nftables.nft <<'CONF'
+flush ruleset
+table inet dr_probe {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    iifname "eth1" tcp dport { 445, 3128 } accept
+    iifname "eth0" tcp dport { 6443, 50000 } accept
+    iifname "eth0" udp dport 68 accept
+  }
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+  }
+}
+CONF
+run nft -f /etc/nftables.nft
+
+put /etc/tinyproxy/tinyproxy.conf <<'CONF'
+User tinyproxy
+Group tinyproxy
+Port 3128
+Listen ${helper_ip}
+Allow 10.99.0.0/24
+Timeout 600
+MaxClients 200
+LogFile "/var/log/tinyproxy/tinyproxy.log"
+LogLevel Connect
+PidFile "/run/tinyproxy/tinyproxy.pid"
+DisableViaHeader Yes
+ConnectPort 443
+Filter "/etc/tinyproxy/allowlist"
+FilterType ere
+FilterDefaultDeny Yes
+CONF
+put /etc/tinyproxy/allowlist <<'CONF'
+${allowlist}
+CONF
+run rc-update add tinyproxy >/dev/null
+run rc-service tinyproxy restart
+
+# The share stays empty and without a user until the drill fills it.
+run sh -c 'id probe >/dev/null 2>&1 || adduser -D -H -s /sbin/nologin probe'
+run install -d -o probe -g probe /srv/longhorn_backup
+put /etc/samba/smb.conf <<'CONF'
+[global]
+  server role = standalone server
+  interfaces = ${helper_ip}
+  bind interfaces only = yes
+  smb ports = 445
+  server min protocol = SMB3
+  map to guest = never
+  load printers = no
+  disable spoolss = yes
+[longhorn_backup]
+  path = /srv/longhorn_backup
+  valid users = probe
+  force user = probe
+  read only = no
+CONF
+run rc-service samba restart
+
+for port in 50000 6443; do
+  put /etc/init.d/forward-$port <<CONF
+#!/sbin/openrc-run
+command=/usr/bin/socat
+command_args="TCP-LISTEN:$port,fork,reuseaddr TCP:${vm_ip}:$port"
+command_background=true
+pidfile=/run/forward-$port.pid
+CONF
+  run chmod +x /etc/init.d/forward-$port
+  run rc-service forward-$port restart
+done
+
+echo "helper ready on $(run ip -4 -o addr show eth0 | awk '{print $4}')"
