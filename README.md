@@ -22,12 +22,12 @@ Six independent root modules, each with its own state file.
 | [`unifi/`](unifi/) | Networks, WAN, WLAN, firewall, port forwards and DHCP reservations on the UniFi gateway | `ubiquiti-community/unifi` |
 | [`cloudflare/`](cloudflare/) | Public DNS records for the exposed services | `cloudflare/cloudflare` |
 | [`websites/`](websites/) | Redirects and mail records of the five website zones | `cloudflare/cloudflare` |
-| [`aws/`](aws/) | S3 buckets, IAM users and the SES identities | `hashicorp/aws` |
+| [`aws/`](aws/) | S3 buckets, IAM users and the SES identity | `hashicorp/aws` |
 | [`argocd-talos/`](argocd-talos/) | The one-time ArgoCD install that bootstraps the cluster | `hashicorp/helm` |
 
-Two of them read the `aws` state through `terraform_remote_state`: `websites`
-for the DKIM tokens of the SES identities, `proxmox` for the SMTP credentials
-of the relay. Both need `aws` applied first.
+Only `websites` depends on another stack: it reads the DKIM tokens of the
+seb-it.com SES identity from the `aws` state through `terraform_remote_state`,
+so `aws` has to be applied first.
 
 State lives in a versioned S3 bucket, one key per stack
 (`homelab/<stack>/terraform.tfstate`), locked with native S3 conditional writes
