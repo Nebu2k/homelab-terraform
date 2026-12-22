@@ -31,7 +31,9 @@ so `aws` has to be applied first.
 
 State lives in a versioned S3 bucket, one key per stack
 (`homelab/<stack>/terraform.tfstate`), locked with native S3 conditional writes
-(`use_lockfile`, no DynamoDB table). The bucket is not managed here.
+(`use_lockfile`, no DynamoDB table). The bucket is created by hand; only its
+retention is managed here, in `aws/s3-terraform-state.tf`: superseded versions
+are purged after 90 days, the newest 10 per stack always stay.
 
 `.terraform.lock.hcl` is committed, one per stack. The version ranges in
 `required_providers` are wide, so the lock file is what pins the actual provider
@@ -162,8 +164,8 @@ delete marker, but it cannot destroy it.
 
 **Every access key is a Terraform resource**, the eight backup and alert
 consumers in `iam-access-keys.tf` and the SES sender alongside its identity. The price is that both halves of each key sit in the state, and
-because the state bucket is versioned, a rotation only stops the current version
-from naming the old secret, it never removes it. What it buys is one place that
+because the state bucket is versioned, a rotated secret stays in superseded
+versions until the lifecycle rule purges them. What it buys is one place that
 says which key is current and where it belongs. `terraform output -json
 backup_consumer_secrets` is what fills the `*-unsealed.yaml` files before
 `kubeseal`; the Home Assistant backup integration is the one consumer whose key

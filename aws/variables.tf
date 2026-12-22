@@ -92,6 +92,24 @@ variable "etcd_snapshot_noncurrent_days" {
   default     = 1
 }
 
+variable "terraform_state_bucket" {
+  description = "Bucket holding the state of every stack, created by hand"
+  type        = string
+  default     = "homelab-elmstreet79-terraform-state"
+}
+
+variable "terraform_state_noncurrent_days" {
+  description = "Minimum age before a superseded state version is purged"
+  type        = number
+  default     = 90
+}
+
+variable "terraform_state_newer_versions" {
+  description = "Superseded state versions kept per stack regardless of age"
+  type        = number
+  default     = 10
+}
+
 variable "multipart_abort_days" {
   description = "Age at which aborted multipart uploads are discarded"
   type        = number
