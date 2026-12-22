@@ -1,0 +1,37 @@
+# Template for terraform.tfvars:
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars is gitignored. If it is lost, the values are in the state:
+#
+#   terraform state pull
+
+unifi_username = "terraform"
+unifi_password = "..."
+
+network_names = {
+  main    = "..."
+  guest_1 = "..."
+  guest_2 = "..."
+}
+
+wlan_name      = "..."
+pppoe_username = "..."
+gateway_mac    = "00:00:5e:00:53:11"
+
+vpn_clients = {
+  laptop = { name = "...", ip = "192.168.6.10", public_key = "..." }
+}
+
+threat_detection = {
+  mode      = "..."
+  honeypots = { main = "...", guest_1 = "...", guest_2 = "..." }
+}
+
+# firewall.tf needs the keys nas, macmini, dreambox and wallbox.
+reservations = {
+  nas      = { mac = "00:00:5e:00:53:01", ip = "192.168.2.6" }
+  macmini  = { mac = "00:00:5e:00:53:02", ip = "192.168.2.4" }
+  dreambox = { mac = "00:00:5e:00:53:03", ip = "192.168.2.11", name = "dreambox" }
+  wallbox  = { mac = "00:00:5e:00:53:04", ip = "192.168.5.20" }
+}

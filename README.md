@@ -1,9 +1,10 @@
 # Homelab Terraform
 
 Infrastructure as Code for the parts of my homelab that live *outside* the
-Kubernetes cluster: the Proxmox guests next to it, the public DNS that points at
-it, the DNS and mail of the website zones, the AWS side of its offsite backups,
-and the ArgoCD release that bootstraps it.
+Kubernetes cluster: the Proxmox guests next to it, the networks and firewall
+around it, the public DNS that points at it, the DNS and mail of the website
+zones, the AWS side of its offsite backups, and the ArgoCD release that
+bootstraps it.
 
 The cluster itself is a separate repo, [kubernetes-homelab](https://github.com/Nebu2k/kubernetes-homelab),
 managed via GitOps with ArgoCD. Everything here is applied by hand from a
@@ -13,11 +14,12 @@ validate) is green; a merge only changes what the next apply uses.
 
 ## Stacks
 
-Five independent root modules, each with its own state file.
+Six independent root modules, each with its own state file.
 
 | Stack | Manages | Provider |
 | ----- | ------- | -------- |
 | [`proxmox/`](proxmox/) | The Talos control plane VM and the Blocky LXC on the Proxmox host | `bpg/proxmox` |
+| [`unifi/`](unifi/) | Networks, WAN, WLAN, firewall, port forwards and DHCP reservations on the UniFi gateway | `ubiquiti-community/unifi` |
 | [`cloudflare/`](cloudflare/) | Public DNS records for the exposed services | `cloudflare/cloudflare` |
 | [`websites/`](websites/) | Redirects and mail records of the five website zones | `cloudflare/cloudflare` |
 | [`aws/`](aws/) | S3 buckets, IAM users and the SES identities | `hashicorp/aws` |
@@ -40,7 +42,7 @@ else.
 ## Usage
 
 ```bash
-cd aws          # or cloudflare, websites, proxmox, argocd-talos
+cd aws          # or cloudflare, websites, proxmox, unifi, argocd-talos
 terraform init
 terraform plan
 terraform apply
@@ -51,7 +53,7 @@ Credentials are not in the repo:
 * **AWS**: taken from the CLI environment (`~/.aws`, profile `default`). The
   same credentials back the S3 state backend of every stack, so there is no
   variable for them.
-* **Proxmox / Cloudflare**: non-secret values go into `terraform.tfvars`
+* **Proxmox / Cloudflare / UniFi**: non-secret values go into `terraform.tfvars`
   (gitignored, see the `.example` files), secrets come from `TF_VAR_*`
   environment variables.
 * **Talos cluster**: no credential. `argocd-talos/` reads the kubeconfig under
@@ -76,6 +78,38 @@ The VM has an RTL-SDR stick passed through by vendor/product ID, and `readsb` is
 pinned to it by `nodeSelector`. Memory and disk sizing are documented in
 [`variables.tf`](proxmox/variables.tf); both have constraints attached, and
 changing memory requires stopping the VM.
+
+## unifi/
+
+What was configured on purpose on the gateway: the three networks, the WAN, the
+WLAN, firewall policies and their groups, port forwards, DHCP reservations, the
+gateway ports of the guest VLANs, the WireGuard clients and a few site settings.
+
+The two guest VLANs are separated by the `network_isolation` flag alone, every
+network sits in the Internal zone. [`firewall.tf`](unifi/firewall.tf) holds the
+exceptions as one table, built so that the two mistakes the UI lets through
+(destination in the wrong zone, service port on the source side) cannot be
+written down.
+
+**What is public and what is not.** Structure and private addresses are in the
+repo, nothing here depends on them being secret. Whatever names a person or a
+device, or helps to find the house, sits in `terraform.tfvars`: network names,
+SSID, MAC addresses, the ISP login, VPN clients, honeypots. Those variables have
+no default, so a missing file stops the plan instead of planning every
+reservation away. The WLAN and PPPoE passwords are in neither place, the
+provider leaves them alone as long as no argument sets them.
+
+**What stays in the UI**, each for a reason in the provider:
+
+* The WireGuard server: a write without its private key generates a new one and
+  locks every client out.
+* DynDNS: the password would land in the state, and the next plan clears it.
+* Access points and the switch: any change rewrites the whole radio table.
+
+A read-only UniFi account is enough for `plan`, which makes it a drift check;
+`apply` needs one that may write. Policy order cannot be managed, the provider
+only reads `index`. It does not matter as long as every custom policy is an
+ALLOW.
 
 ## cloudflare/
 
