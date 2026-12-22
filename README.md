@@ -86,6 +86,11 @@ pinned to it by `nodeSelector`. Memory and disk sizing are documented in
 [`variables.tf`](proxmox/variables.tf); both have constraints attached, and
 changing memory requires stopping the VM.
 
+[`dr-probe.tf`](proxmox/dr-probe.tf) adds an isolated throwaway VM for the disaster
+recovery drill. It is off by default: `-var dr_probe=true` builds it, a plain
+apply removes it. The runbook is
+[`talos/RECOVERY.md`](https://github.com/Nebu2k/kubernetes-homelab/blob/main/talos/RECOVERY.md).
+
 ## unifi/
 
 What was configured on purpose on the gateway: the three networks, the WAN, the
