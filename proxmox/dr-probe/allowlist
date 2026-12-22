@@ -12,8 +12,7 @@
 ^[a-z0-9-]+-docker\.pkg\.dev$
 ^prod-registry-k8s-io-[a-z0-9-]+\.s3\.dualstack\.[a-z0-9-]+\.amazonaws\.com$
 ^ecr-public\.aws\.com$
-^public\.ecr\.aws$
-^d5l0dvt14r5h8\.cloudfront\.net$
+^d2glxqk2uabbnd\.cloudfront\.net$
 ^github\.com$
 ^(raw|objects|release-assets)\.githubusercontent\.com$
 ^argoproj\.github\.io$
