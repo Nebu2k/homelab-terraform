@@ -65,7 +65,7 @@ output "next_step" {
     ArgoCD is up. Roll out the root app:
 
       KUBECONFIG=${var.kubeconfig_path} \
-        kubectl apply -f ../../kubernetes-homelab/bootstrap/root-app-talos.yaml
+        kubectl apply -f ../../kubernetes-homelab/bootstrap/root-app.yaml
 
     Initial admin password:
 

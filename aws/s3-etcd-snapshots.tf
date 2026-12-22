@@ -2,14 +2,14 @@
 #
 # Content: one snapshot per node and run, object name
 # "etcd-snapshot-<node>-<unix-ts>" in the bucket root. A snapshot is around
-# 55 MB. Written by three CronJobs in the cluster (kube-system, manifests in
-# kubernetes-homelab/manifests/etcd-backup/), one per control plane, twice a
+# 110 MB. Written by three CronJobs in the cluster (kube-system, manifests in
+# kubernetes-homelab/manifests/etcd-backup/), one per control plane, once a
 # day and staggered. Talos does not upload snapshots itself, it only hands
 # them out over the API.
 #
 # A snapshot contains every secret of the cluster. The cluster secrets are
 # stored encrypted in etcd (cluster.secretboxEncryptionSecret in the machine
-# config); the matching key lives in talsecret.sops.yaml and is unreadable
+# config); the matching key lives in talos/secrets.sops.yaml and is unreadable
 # without the private age key. Without that key a snapshot from this bucket
 # cannot be restored.
 

@@ -311,7 +311,7 @@ resource "aws_iam_policy" "etcd_backup" {
         Action = [
           "s3:PutObject",
           "s3:GetObject",
-          # A snapshot is around 55 MB and goes up as multipart.
+          # A snapshot is around 110 MB and goes up as multipart.
           "s3:AbortMultipartUpload",
         ]
         Resource = ["${aws_s3_bucket.etcd_snapshots.arn}/*"]
