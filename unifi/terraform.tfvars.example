@@ -6,9 +6,6 @@
 #
 #   terraform state pull
 
-unifi_username = "terraform"
-unifi_password = "..."
-
 network_names = {
   main    = "..."
   guest_1 = "..."

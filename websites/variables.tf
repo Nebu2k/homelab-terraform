@@ -1,16 +1,4 @@
 # ===========================================
-# Provider Credentials
-# ===========================================
-
-# Needs more reach than the token in cloudflare/, which only sees
-# elmstreet79.de. Required grants are listed in README.md.
-variable "cloudflare_api_token" {
-  description = "Cloudflare API Token covering every zone in var.sites"
-  type        = string
-  sensitive   = true
-}
-
-# ===========================================
 # Sites
 # ===========================================
 
@@ -21,7 +9,6 @@ variable "cloudflare_api_token" {
 variable "sites" {
   description = "Websites by domain, with the hostname that should win"
   type = map(object({
-    zone_id   = string
     canonical = string # "apex" or "www"
 
     # HSTS with includeSubDomains. Browsers apply it to every subdomain of the
@@ -33,6 +20,18 @@ variable "sites" {
     # Only then can the redirect skip a path and still be answered.
     both_hosts_on_worker = optional(bool, false)
   }))
+
+  default = {
+    "elmstreet79.de" = {
+      canonical            = "www"
+      hsts_subdomains      = false
+      both_hosts_on_worker = true
+    }
+    "seb-it.com"            = { canonical = "apex" }
+    "homeworx.solutions"    = { canonical = "apex" }
+    "haushelden-service.de" = { canonical = "apex" }
+    "peters.club"           = { canonical = "apex" }
+  }
 
   validation {
     condition     = alltrue([for s in var.sites : contains(["apex", "www"], s.canonical)])

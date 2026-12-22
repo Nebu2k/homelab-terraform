@@ -9,10 +9,16 @@
 #
 # DNS-only (proxied = false): TLS is terminated at Traefik, not at Cloudflare.
 
+data "cloudflare_zone" "this" {
+  filter = {
+    name = var.domain
+  }
+}
+
 resource "cloudflare_dns_record" "public" {
   for_each = var.public_hosts
 
-  zone_id = var.cloudflare_zone_id
+  zone_id = data.cloudflare_zone.this.id
   name    = each.value
   content = var.dyndns_target
   type    = "CNAME"

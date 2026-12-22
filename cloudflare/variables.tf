@@ -1,19 +1,4 @@
 # ===========================================
-# Provider Credentials
-# ===========================================
-
-variable "cloudflare_api_token" {
-  description = "Cloudflare API Token (Zone:DNS:Edit + Zone:Read)"
-  type        = string
-  sensitive   = true
-}
-
-variable "cloudflare_zone_id" {
-  description = "Cloudflare Zone ID of the managed zone"
-  type        = string
-}
-
-# ===========================================
 # DNS
 # ===========================================
 

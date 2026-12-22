@@ -3,6 +3,7 @@ terraform {
     bucket  = "homelab-elmstreet79-terraform-state"
     key     = "homelab/aws/terraform.tfstate"
     region  = "eu-central-1"
+    profile = "homelab"
     encrypt = true
 
     # Native S3 locking (1.10+). The DynamoDB table it replaces was never

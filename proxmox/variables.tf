@@ -5,18 +5,13 @@
 variable "proxmox_endpoint" {
   description = "Proxmox API endpoint URL"
   type        = string
+  default     = "https://192.168.2.8:8006"
 }
 
 variable "proxmox_username" {
   description = "Proxmox API username"
   type        = string
   default     = "root@pam"
-}
-
-variable "proxmox_password" {
-  description = "Proxmox API password"
-  type        = string
-  sensitive   = true
 }
 
 variable "proxmox_insecure" {
@@ -40,13 +35,12 @@ variable "proxmox_ssh_private_key" {
 variable "proxmox_node" {
   description = "Proxmox node name where VMs will be created"
   type        = string
+  default     = "proxmox"
 }
 
 # ============================================
 # Talos Control Plane VMs
 # ============================================
-# Values sit here as defaults rather than in terraform.tfvars: the tfvars is
-# gitignored and would be empty for any other clone of the repo.
 
 variable "talos_version" {
   description = "Talos version for the Image Factory download (must match kubernetes-homelab/talos/talconfig.yaml)"

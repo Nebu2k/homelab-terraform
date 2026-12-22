@@ -45,7 +45,7 @@ locals {
 resource "cloudflare_ruleset" "canonical_redirect" {
   for_each = var.sites
 
-  zone_id = each.value.zone_id
+  zone_id = data.cloudflare_zone.this[each.key].id
   name    = "default"
   kind    = "zone"
   phase   = "http_request_dynamic_redirect"

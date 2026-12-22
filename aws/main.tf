@@ -9,17 +9,18 @@ terraform {
   }
 }
 
-# Credentials come from the AWS CLI environment (~/.aws, profile "default"),
-# same as the S3 state backend of every stack. There is no terraform.tfvars
-# here and no variable for key/secret.
+# "aws sso login --profile homelab", same as the S3 state backend of every
+# stack. There is no terraform.tfvars here and no variable for key/secret.
 provider "aws" {
-  region = var.aws_region
+  region  = var.aws_region
+  profile = "homelab"
 }
 
 # SES sits in Ireland, everything else in Frankfurt. The region is part of the
 # MAIL FROM MX record, so moving it would mean a DNS change on a working
 # sender.
 provider "aws" {
-  alias  = "ireland"
-  region = var.ses_region
+  alias   = "ireland"
+  region  = var.ses_region
+  profile = "homelab"
 }

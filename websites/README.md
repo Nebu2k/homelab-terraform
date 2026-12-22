@@ -37,10 +37,10 @@ across every zone in `var.sites`:
   succeed, `terraform plan` renders a full and correct diff, and only `apply`
   fails with `Authentication error (10000)`, reporting "failed to create DNS
   record" even for records that are only being imported or updated.
-- Zone Resources: include every zone listed in `terraform.tfvars`
+- Zone Resources: include every zone in `var.sites`
 
-Put it in `terraform.tfvars`, which is gitignored. `terraform.tfvars.example`
-shows the shape.
+It sits in the Parameter Store as `/terraform/websites`, see
+[`aws-bootstrap/`](../aws-bootstrap/README.md).
 
 `both_hosts_on_worker` takes `/.well-known/security.txt` out of the redirect so
 the file answers 200 on both hostnames. It only holds where both are custom

@@ -45,6 +45,7 @@ else.
 ## Usage
 
 ```bash
+aws sso login --profile homelab
 cd aws          # or cloudflare, websites, proxmox, unifi, argocd-talos
 terraform init
 terraform plan
@@ -53,12 +54,15 @@ terraform apply
 
 Credentials are not in the repo:
 
-* **AWS**: taken from the CLI environment (`~/.aws`, profile `default`). The
-  same credentials back the S3 state backend of every stack, so there is no
-  variable for them.
-* **Proxmox / Cloudflare / UniFi**: non-secret values go into `terraform.tfvars`
-  (gitignored, see the `.example` files), secrets come from `TF_VAR_*`
-  environment variables.
+* **AWS**: the Identity Center login behind the profile `homelab`, set up in
+  [`aws-bootstrap/`](aws-bootstrap/README.md). It backs the S3 state backend of
+  every stack as well. Only `aws-bootstrap` itself runs as admin.
+* **Proxmox / Cloudflare / UniFi**: one SecureString per stack in the Parameter
+  Store, `/terraform/<stack>`. Read as an ephemeral resource, so it is in
+  neither the plan nor the state. `aws-bootstrap/README.md` says how to write a
+  new value.
+* **Private values**: only `unifi` has any, in a gitignored `terraform.tfvars`
+  (see its `.example` file).
 * **Talos cluster**: no credential. `argocd-talos/` reads the kubeconfig under
   `kubernetes-homelab/talos/clusterconfig/`.
 

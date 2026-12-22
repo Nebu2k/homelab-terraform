@@ -246,7 +246,7 @@ locals {
 resource "cloudflare_dns_record" "mail" {
   for_each = merge(local.mail_records, local.ses_dkim_records)
 
-  zone_id = var.sites[each.value.zone_key].zone_id
+  zone_id = data.cloudflare_zone.this[each.value.zone_key].id
   # Relative for subdomains ("mail"). The provider stores the full name and
   # treats both spellings as the same record.
   name     = each.value.name

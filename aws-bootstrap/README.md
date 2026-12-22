@@ -16,12 +16,15 @@ All four are on path `/`, while everything the `aws` stack manages is on
 
 On top of that sits the Identity Center login: the user `homelab-terraform`,
 the permission set `terraform` with three of the policies, and the assignment
-to the account.
+to the account. The credentials of the other providers are in here too, because
+that login may read them but not write them.
 
 ## Applying
 
-Admin credentials come from the AWS access portal: sign in as an admin, open the
-account, then **Access keys** next to `AdministratorAccess`. Paste the
+Admin credentials come from the AWS access portal: sign in as an admin in a
+private browser window, open the account, then **Access keys** next to
+`AdministratorAccess`. In a normal window you would have to sign out first, and
+that also ends the `homelab` login on the workstation. Paste the
 environment variables of option 1 into a terminal of its own and close it
 afterwards. They expire by themselves, and unlike an `aws sso login` as admin
 they are not available to every other program on the machine.
@@ -43,6 +46,20 @@ Once, after the first apply:
 2. `terraform output -raw aws_config >> ~/.aws/config`
 3. `aws sso login --profile homelab`, sign in as `homelab-terraform`, set the
    password and register MFA.
+
+## Changing a provider credential
+
+[`provider-credentials.tf`](provider-credentials.tf) holds one parameter per
+stack. Raise the number of the stack, then hand the value in for one apply:
+
+```sh
+read -rs value
+export TF_VAR_provider_credentials="{\"cloudflare\": \"$value\"}"
+terraform apply
+```
+
+The value is write-only and never reaches the state. An apply without it leaves
+every credential alone.
 
 ## Rules that are easy to get wrong
 

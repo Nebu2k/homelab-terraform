@@ -29,7 +29,7 @@ locals {
 resource "cloudflare_zone_setting" "site" {
   for_each = local.site_settings
 
-  zone_id    = var.sites[each.value.domain].zone_id
+  zone_id    = data.cloudflare_zone.this[each.value.domain].id
   setting_id = each.value.setting_id
   value      = local.zone_settings[each.value.setting_id]
 }
@@ -38,7 +38,7 @@ resource "cloudflare_zone_setting" "site" {
 resource "cloudflare_zone_setting" "hsts" {
   for_each = var.sites
 
-  zone_id    = each.value.zone_id
+  zone_id    = data.cloudflare_zone.this[each.key].id
   setting_id = "security_header"
   value = {
     strict_transport_security = {

@@ -11,12 +11,7 @@ variable "unifi_api_url" {
 variable "unifi_username" {
   description = "Local UniFi admin. A read-only one is enough for plan, apply needs write access to Network"
   type        = string
-}
-
-variable "unifi_password" {
-  description = "Password of the local UniFi admin"
-  type        = string
-  sensitive   = true
+  default     = "terraform"
 }
 
 # ===========================================
