@@ -8,7 +8,7 @@
 ^quay\.io$
 ^cdn[0-9]*\.quay\.io$
 ^quayio-production-s3\.s3[a-z0-9.-]*\.amazonaws\.com$
-^registry\.k8s\.io$
+^(cdn\.)?registry\.k8s\.io$
 ^[a-z0-9-]+-docker\.pkg\.dev$
 ^prod-registry-k8s-io-[a-z0-9-]+\.s3\.dualstack\.[a-z0-9-]+\.amazonaws\.com$
 ^ecr-public\.aws\.com$
