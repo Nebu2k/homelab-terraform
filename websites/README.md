@@ -7,8 +7,9 @@ about homelab exposure and holds a token for a single zone.
 ## What Terraform does and does not do here
 
 **Does:** the canonical host redirect per zone, a 301 from `www` to the apex or
-the other way round, whichever `canonical` says, and the mail records of all
-five zones in `mail.tf`.
+the other way round, whichever `canonical` says, the mail records of all five
+zones in `mail.tf`, and Bot Fight Mode off in `bots.tf`, because it sets a
+cookie.
 
 **Does not:** deploy anything. Every site deploys itself from
 `.github/workflows/deploy.yml` in its own repo, all five identical, with
@@ -37,6 +38,8 @@ across every zone in `var.sites`:
   succeed, `terraform plan` renders a full and correct diff, and only `apply`
   fails with `Authentication error (10000)`, reporting "failed to create DNS
   record" even for records that are only being imported or updated.
+- **Zone, Bot Management, Edit.** Without it even `terraform plan` fails, with a
+  403 on `/bot_management`.
 - Zone Resources: include every zone in `var.sites`
 
 It sits in the Parameter Store as `/terraform/websites`, see
