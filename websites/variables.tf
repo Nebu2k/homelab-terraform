@@ -19,6 +19,10 @@ variable "sites" {
     # Whether the redirected hostname is a custom domain on the Worker as well.
     # Only then can the redirect skip a path and still be answered.
     both_hosts_on_worker = optional(bool, false)
+
+    # Whether the Worker also answers on mta-sts.<domain>. Only the policy file
+    # is meant to be read there, every other path goes to the canonical host.
+    mta_sts = optional(bool, false)
   }))
 
   default = {
@@ -27,7 +31,7 @@ variable "sites" {
       hsts_subdomains      = false
       both_hosts_on_worker = true
     }
-    "seb-it.com"            = { canonical = "apex" }
+    "seb-it.com"            = { canonical = "apex", mta_sts = true }
     "homeworx.solutions"    = { canonical = "apex" }
     "haushelden-service.de" = { canonical = "apex" }
     "peters.club"           = { canonical = "apex" }

@@ -2,7 +2,7 @@
 # Canonical host redirects
 # ===========================================
 #
-# One Single Redirect per zone, 301 from the non-canonical hostname to the
+# One Single Redirect per zone for the website, 301 from the non-canonical hostname to the
 # canonical one. Both hostnames have to exist as custom domains on the Worker,
 # otherwise the losing one never reaches Cloudflare and the rule cannot fire.
 #
@@ -50,7 +50,7 @@ resource "cloudflare_ruleset" "canonical_redirect" {
   kind    = "zone"
   phase   = "http_request_dynamic_redirect"
 
-  rules = [{
+  rules = concat([{
     # The rule's name in the dashboard.
     description = "${local.redirected_host[each.key]} to ${local.canonical_host[each.key]}"
     expression  = "(http.request.full_uri wildcard r\"${local.match_pattern[each.key]}\"${local.security_txt_exception[each.key]})"
@@ -66,5 +66,22 @@ resource "cloudflare_ruleset" "canonical_redirect" {
         preserve_query_string = false
       }
     }
-  }]
+    }], [
+    for host in each.value.mta_sts ? ["mta-sts.${each.key}"] : [] : {
+      description = "${host} to ${local.canonical_host[each.key]}, except the policy"
+      expression  = "(http.host eq \"${host}\" and http.request.uri.path ne \"/.well-known/mta-sts.txt\")"
+      action      = "redirect"
+      enabled     = true
+
+      action_parameters = {
+        from_value = {
+          status_code = 301
+          target_url = {
+            expression = "concat(\"https://${local.canonical_host[each.key]}\", http.request.uri.path)"
+          }
+          preserve_query_string = false
+        }
+      }
+    }
+  ])
 }

@@ -114,6 +114,24 @@ wildcard key and a missing record are the same PERMFAIL (RFC 6376 §6.1.2), and
 the wildcard answers for every selector without a record of its own, which
 hides whether a selector exists at all.
 
+### MTA-STS
+
+seb-it.com asks senders to deliver over verified TLS only (RFC 8461) and to
+report failures to `security@seb-it.com` (TLS-RPT, RFC 8460). Three parts have
+to agree:
+
+- the policy file, `public/.well-known/mta-sts.txt` in the seb-it-com repo,
+  served on `mta-sts.seb-it.com` as a second custom domain of the Worker
+- the `_mta-sts` record here, whose `id` has to change with every edit of that
+  file
+- the redirect in `redirects.tf`, set by `mta_sts` in `var.sites`, which keeps
+  the rest of the website off that hostname. The policy path is exempt because
+  senders do not follow redirects.
+
+The file has to be live before the record exists. The policy lists Cloudflare's
+MX only, so a change of mail provider starts there and not at the MX records.
+The iCloud zones have no policy.
+
 Checking a record after an apply: ask an authoritative nameserver, not
 `1.1.1.1`. The resolver caches the old TXT for up to five minutes and makes a
 correct change look like it did not happen.

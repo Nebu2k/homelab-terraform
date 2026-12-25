@@ -220,6 +220,22 @@ locals {
       value    = "\"v=spf1 ~all\""
       ttl      = 1
     }
+    "seb-it.com/mta-sts" = {
+      # Senders only fetch the policy again when the id changes, so it has to
+      # move with every edit of mta-sts.txt in the seb-it-com repo.
+      zone_key = "seb-it.com"
+      name     = "_mta-sts"
+      type     = "TXT"
+      value    = "\"v=STSv1; id=20261225T000000\""
+      ttl      = 1
+    }
+    "seb-it.com/tls-rpt" = {
+      zone_key = "seb-it.com"
+      name     = "_smtp._tls"
+      type     = "TXT"
+      value    = "\"v=TLSRPTv1; rua=mailto:security@seb-it.com\""
+      ttl      = 1
+    }
   }
 
   # Three DKIM CNAMEs per SES identity, token and record name are the same
